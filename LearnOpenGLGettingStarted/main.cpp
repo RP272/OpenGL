@@ -39,15 +39,23 @@ int main() {
 	glfwSetFramebufferSizeCallback(window, framebuffer_size_callback);
 
 	float vertices[] = {
-		-0.5f, -0.5f, 0.0f,
-		 0.5f, -0.5f, 0.0f,
-		 0.0f,  0.5f, 0.0f
+		 -1.0f,  -1.0f, 0.0f,
+		 -0.5f,   0.0f, 0.0f,
+		  0.0f,  -1.0f, 0.0f,
+
+		 -0.5f,   0.0f, 0.0f,
+		  0.5f,   0.0f, 0.0f,
+		  0.0f,   1.0f, 0.0f,
+
+		  0.0f,  -1.0f, 0.0f,
+		  1.0f,  -1.0f, 0.0f,
+		  0.5f,   0.0f, 0.0f,
 	};
 
 	// Create vertex buffer object (VBO)
 	unsigned int VBO;
 	glGenBuffers(1, &VBO);
-	
+
 
 	// Vertex Shader code
 	const char* vertexShaderSource = "#version 330 core\n"
@@ -66,7 +74,7 @@ int main() {
 	int success;
 	char infoLog[512];
 	glGetShaderiv(vertexShader, GL_COMPILE_STATUS, &success);
-	if (!success){
+	if (!success) {
 		glGetShaderInfoLog(vertexShader, 512, NULL, infoLog);
 		std::cout << "ERROR::SHADER::VERTEX::COMPILATION_FAILED\n" <<
 			infoLog << std::endl;
@@ -107,6 +115,11 @@ int main() {
 	glDeleteShader(vertexShader);
 	glDeleteShader(fragmentShader);
 
+	// Use Vertex Array Object (VAO)
+	unsigned int VAO;
+	glGenVertexArrays(1, &VAO);
+	glBindVertexArray(VAO);
+
 	// Send vertex data to VBO
 	glBindBuffer(GL_ARRAY_BUFFER, VBO);
 	glBufferData(GL_ARRAY_BUFFER, sizeof(vertices), vertices, GL_STATIC_DRAW);
@@ -114,8 +127,6 @@ int main() {
 	// Linking Vertex Attributes
 	glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 3 * sizeof(float), (void*)0);
 	glEnableVertexAttribArray(0);
-
-	glUseProgram(shaderProgram);
 
 	// Render loop. Every iteration of this loop produces single frame. 
 	while (!glfwWindowShouldClose(window)) {
@@ -125,6 +136,10 @@ int main() {
 		// rendering commands here
 		glClearColor(0.2f, 0.3f, 0.3f, 1.0f);
 		glClear(GL_COLOR_BUFFER_BIT);
+
+		glUseProgram(shaderProgram);
+		glBindVertexArray(VAO);
+		glDrawArrays(GL_TRIANGLES, 0, 9);
 
 		// check and call events and swap the buffers
 		glfwPollEvents();

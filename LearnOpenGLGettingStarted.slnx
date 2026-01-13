@@ -3,5 +3,5 @@
     <Platform Name="x64" />
     <Platform Name="x86" />
   </Configurations>
-  <Project Path="LearnOpenGLGettingStarted/LearnOpenGLGettingStarted.vcxproj" />
+  <Project Path="LearnOpenGLGettingStarted/LearnOpenGLGettingStarted.vcxproj" Id="c933faea-acf4-41f4-9a49-a2c07963f58d" />
 </Solution>

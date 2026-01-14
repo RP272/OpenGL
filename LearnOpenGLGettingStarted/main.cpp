@@ -78,7 +78,7 @@ int main() {
 			infoLog << std::endl;
 	}
 
-	// FRAGMENT SHADER PART
+	// FRAGMENT SHADER PART - BLUEISH COLOR
 	const char* fragmentShaderSource = "#version 330 core\n"
 		"out vec4 FragColor;\n"
 		"void main()\n"
@@ -98,21 +98,55 @@ int main() {
 			infoLog << std::endl;
 	}
 
-	// LINK SHADERS TOGETHER INTO FINAL SHADER PROGRAM
-	unsigned int shaderProgram;
-	shaderProgram = glCreateProgram();
-	glAttachShader(shaderProgram, vertexShader);
-	glAttachShader(shaderProgram, fragmentShader);
-	glLinkProgram(shaderProgram);
-	glGetProgramiv(shaderProgram, GL_LINK_STATUS, &success);
+	// FRAGMENT SHADER PART - YELLOW COLOR
+	const char* fragmentShaderSourceYellow = "#version 330 core\n"
+		"out vec4 FragColor;\n"
+		"void main()\n"
+		"{\n"
+		"	FragColor = vec4(1.0f, 1.0f, 0.0f, 1.0f);\n"
+		"}\n";
+
+	unsigned int fragmentShaderYellow;
+	fragmentShaderYellow = glCreateShader(GL_FRAGMENT_SHADER);
+	glShaderSource(fragmentShaderYellow, 1, &fragmentShaderSourceYellow, NULL);
+	glCompileShader(fragmentShaderYellow);
+	// Check if fragment shader compiled successfully
+	glGetShaderiv(fragmentShaderYellow, GL_COMPILE_STATUS, &success);
 	if (!success) {
-		glGetProgramInfoLog(shaderProgram, 512, NULL, infoLog);
+		glGetShaderInfoLog(fragmentShaderYellow, 512, NULL, infoLog);
+		std::cout << "ERROR::SHADER::FRAGMENT::YELLOW::COMPILATION_FAILED\n" <<
+			infoLog << std::endl;
+	}
+
+	// LINK SHADERS TOGETHER INTO FINAL SHADER PROGRAM
+	unsigned int shaderProgramBlue;
+	shaderProgramBlue = glCreateProgram();
+	glAttachShader(shaderProgramBlue, vertexShader);
+	glAttachShader(shaderProgramBlue, fragmentShader);
+	glLinkProgram(shaderProgramBlue);
+	glGetProgramiv(shaderProgramBlue, GL_LINK_STATUS, &success);
+	if (!success) {
+		glGetProgramInfoLog(shaderProgramBlue, 512, NULL, infoLog);
 		std::cout << "ERROR::SHADER::PROGRAM::LINKING_FAILED\n" <<
 			infoLog << std::endl;
 	}
+
+	unsigned int shaderProgramYellow;
+	shaderProgramYellow = glCreateProgram();
+	glAttachShader(shaderProgramYellow, vertexShader);
+	glAttachShader(shaderProgramYellow, fragmentShaderYellow);
+	glLinkProgram(shaderProgramYellow);
+	glGetProgramiv(shaderProgramYellow, GL_LINK_STATUS, &success);
+	if (!success) {
+		glGetProgramInfoLog(shaderProgramYellow, 512, NULL, infoLog);
+		std::cout << "ERROR::SHADER::PROGRAM::YELLOW::LINKING_FAILED\n" <<
+			infoLog << std::endl;
+	}
+
 	glDeleteShader(vertexShader);
 	glDeleteShader(fragmentShader);
-
+	glDeleteShader(fragmentShaderYellow);
+	
 	// Use Vertex Array Object (VAO)
 	unsigned int VAO1, VAO2;
 	glGenVertexArrays(1, &VAO1);
@@ -147,10 +181,11 @@ int main() {
 		glClearColor(0.2f, 0.3f, 0.3f, 1.0f);
 		glClear(GL_COLOR_BUFFER_BIT);
 
-		glUseProgram(shaderProgram);
+		glUseProgram(shaderProgramBlue);
 		glBindVertexArray(VAO1);
 		glDrawArrays(GL_TRIANGLES, 0, 3);
-
+		
+		glUseProgram(shaderProgramYellow);
 		glBindVertexArray(VAO2);
 		glDrawArrays(GL_TRIANGLES, 0, 3);
 

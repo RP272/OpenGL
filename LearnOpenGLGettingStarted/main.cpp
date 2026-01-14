@@ -3,6 +3,9 @@
 #include "Shader.h"
 #include <iostream>
 
+#define	STB_IMAGE_IMPLEMENTATION
+#include "stb_image.h"
+
 void framebuffer_size_callback(GLFWwindow* window, int width, int height) {
 	glViewport(0, 0, width, height);
 	std::cout << "Window resized!!! New width: " << width << " New height: " << height << std::endl;
@@ -40,15 +43,32 @@ int main() {
 	glfwSetFramebufferSizeCallback(window, framebuffer_size_callback);
 
 	float vertices[] = {
-		 //positions           // colors
-		 -0.5f,  -0.5f, 0.0f,  1.0f, 0.0f, 0.0f,
-		  0.5f,  -0.5f, 0.0f,  0.0f, 1.0f, 0.0f,
-		  0.0f,   0.5f, 0.0f,  0.0f, 0.0f, 1.0f,
+		// positions // colors 
+		0.5f, 0.5f, 0.0f, 1.0f, 0.0f, 0.0f, // top right
+		0.5f, -0.5f, 0.0f, 0.0f, 1.0f, 0.0f, // bottom right
+		-0.5f, -0.5f, 0.0f, 0.0f, 0.0f, 1.0f, // bottom left
+		-0.5f, 0.5f, 0.0f, 1.0f, 1.0f, 0.0f, // top left
+	};
+
+	//float vertices[] = {
+	//	// positions // colors // texture coords
+	//	0.5f, 0.5f, 0.0f, 1.0f, 0.0f, 0.0f, 1.0f, 1.0f, // top right
+	//	0.5f, -0.5f, 0.0f, 0.0f, 1.0f, 0.0f, 1.0f, 0.0f, // bottom right
+	//	-0.5f, -0.5f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, // bottom left
+	//	-0.5f, 0.5f, 0.0f, 1.0f, 1.0f, 0.0f, 0.0f, 1.0f // top left
+	//};
+
+	unsigned int indices[] = { // note that we start from 0!
+		0, 1, 3, // first triangle
+		1, 2, 3 // second triangle
 	};
 
 	// Create vertex buffer object (VBO)
 	unsigned int VBO;
 	glGenBuffers(1, &VBO);
+
+	unsigned int EBO;
+	glGenBuffers(1, &EBO);
 
 	Shader shaderClass("shader.vs", "shader.fs");
 
@@ -65,8 +85,34 @@ int main() {
 	glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 6 * sizeof(float), (void*)0);
 	glEnableVertexAttribArray(0);
 
-	glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, 6 * sizeof(float), (void*)(3*sizeof(float)));
+	glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, 6 * sizeof(float), (void*)(3 * sizeof(float)));
 	glEnableVertexAttribArray(1);
+
+	// EBO binding
+	glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, EBO);
+	glBufferData(GL_ELEMENT_ARRAY_BUFFER, sizeof(indices), indices, GL_STATIC_DRAW);
+
+	// Load texture from file
+	int width, height, nrChannels;
+	unsigned char* data = stbi_load("container.jpg", &width, &height, &nrChannels, 0);
+
+	// Create texture object
+	unsigned int texture;
+	glGenTextures(1, &texture);
+	glBindTexture(GL_TEXTURE_2D, texture);
+
+	if (data) {
+		// Generate texture
+		glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB, width, height, 0, GL_RGB, GL_UNSIGNED_BYTE, data);
+		glGenerateMipmap(GL_TEXTURE_2D);
+	}
+	else {
+		std::cout << "Failed to load texture" << std::endl;
+	}
+
+	// Free image memory
+	stbi_image_free(data);
+
 
 	// Render loop. Every iteration of this loop produces single frame. 
 	while (!glfwWindowShouldClose(window)) {
@@ -78,9 +124,11 @@ int main() {
 		glClear(GL_COLOR_BUFFER_BIT);
 
 		shaderClass.use();
-		
+
 		glBindVertexArray(VAO);
-		glDrawArrays(GL_TRIANGLES, 0, 3);
+		glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, 0);
+		glBindVertexArray(0);
+
 
 		// check and call events and swap the buffers
 		glfwPollEvents();

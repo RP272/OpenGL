@@ -93,8 +93,9 @@ int main() {
 	unsigned char* data = stbi_load("container.jpg", &width, &height, &nrChannels, 0);
 
 	// Create texture object
-	unsigned int texture;
+	unsigned int texture, texture2;
 	glGenTextures(1, &texture);
+	glGenTextures(1, &texture2);
 	glBindTexture(GL_TEXTURE_2D, texture);
 
 	if (data) {
@@ -108,7 +109,24 @@ int main() {
 
 	// Free image memory
 	stbi_image_free(data);
+	
+	glBindTexture(GL_TEXTURE_2D, texture2);
+	stbi_set_flip_vertically_on_load(true);
+	data = stbi_load("awesomeface.png", &width, &height, &nrChannels, 0);
+	if (data) {
+		// Generate texture
+		glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB, width, height, 0, GL_RGBA, GL_UNSIGNED_BYTE, data);
+		glGenerateMipmap(GL_TEXTURE_2D);
+	}
+	else {
+		std::cout << "Failed to load texture #2" << std::endl;
+	}
+	stbi_image_free(data);
 
+	shaderClass.use();
+	shaderClass.setInt("texture1", 0);
+	shaderClass.setInt("texture2", 1);
+	shaderClass.setFloat("mixValue", 0.5f);
 
 	// Render loop. Every iteration of this loop produces single frame. 
 	while (!glfwWindowShouldClose(window)) {
@@ -121,7 +139,10 @@ int main() {
 
 		shaderClass.use();
 
+		glActiveTexture(GL_TEXTURE0);
 		glBindTexture(GL_TEXTURE_2D, texture);
+		glActiveTexture(GL_TEXTURE1);
+		glBindTexture(GL_TEXTURE_2D, texture2);
 		glBindVertexArray(VAO);
 		glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, 0);
 		glBindVertexArray(0);

@@ -38,24 +38,22 @@ int main() {
 	glViewport(0, 0, WIDTH, HEIGHT);
 	glfwSetFramebufferSizeCallback(window, framebuffer_size_callback);
 
-	float vertices[] = {
-		 -1.0f,  -1.0f, 0.0f,
-		 -0.5f,   0.0f, 0.0f,
-		  0.0f,  -1.0f, 0.0f,
+	float firstTriangle[] = {
+		 -1.0f,   0.0f, 0.0f,
+		  0.0f,   0.0f, 0.0f,
+		 -0.5f,   1.0f, 0.0f,
+	};
 
-		 -0.5f,   0.0f, 0.0f,
-		  0.5f,   0.0f, 0.0f,
-		  0.0f,   1.0f, 0.0f,
-
-		  0.0f,  -1.0f, 0.0f,
-		  1.0f,  -1.0f, 0.0f,
-		  0.5f,   0.0f, 0.0f,
+	float secondTriangle[] = {
+		  1.0f,   0.0f, 0.0f,
+		  0.0f,   0.0f, 0.0f,
+		  0.5f,   1.0f, 0.0f,
 	};
 
 	// Create vertex buffer object (VBO)
-	unsigned int VBO;
-	glGenBuffers(1, &VBO);
-
+	unsigned int VBO1, VBO2;
+	glGenBuffers(1, &VBO1);
+	glGenBuffers(1, &VBO2);
 
 	// Vertex Shader code
 	const char* vertexShaderSource = "#version 330 core\n"
@@ -116,17 +114,29 @@ int main() {
 	glDeleteShader(fragmentShader);
 
 	// Use Vertex Array Object (VAO)
-	unsigned int VAO;
-	glGenVertexArrays(1, &VAO);
-	glBindVertexArray(VAO);
+	unsigned int VAO1, VAO2;
+	glGenVertexArrays(1, &VAO1);
+	glGenVertexArrays(1, &VAO2);
+	glBindVertexArray(VAO1);
 
 	// Send vertex data to VBO
-	glBindBuffer(GL_ARRAY_BUFFER, VBO);
-	glBufferData(GL_ARRAY_BUFFER, sizeof(vertices), vertices, GL_STATIC_DRAW);
+	glBindBuffer(GL_ARRAY_BUFFER, VBO1);
+	glBufferData(GL_ARRAY_BUFFER, sizeof(firstTriangle), firstTriangle, GL_STATIC_DRAW);
 
 	// Linking Vertex Attributes
 	glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 3 * sizeof(float), (void*)0);
 	glEnableVertexAttribArray(0);
+
+	// Now second triangle
+	glBindVertexArray(VAO2);
+	glBindBuffer(GL_ARRAY_BUFFER, VBO2);
+	glBufferData(GL_ARRAY_BUFFER, sizeof(secondTriangle), secondTriangle, GL_STATIC_DRAW);
+
+	// Linking Vertex Attributes
+	glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 3 * sizeof(float), (void*)0);
+	glEnableVertexAttribArray(0);
+
+	glBindVertexArray(0); // unbind VAO
 
 	// Render loop. Every iteration of this loop produces single frame. 
 	while (!glfwWindowShouldClose(window)) {
@@ -138,8 +148,11 @@ int main() {
 		glClear(GL_COLOR_BUFFER_BIT);
 
 		glUseProgram(shaderProgram);
-		glBindVertexArray(VAO);
-		glDrawArrays(GL_TRIANGLES, 0, 9);
+		glBindVertexArray(VAO1);
+		glDrawArrays(GL_TRIANGLES, 0, 3);
+
+		glBindVertexArray(VAO2);
+		glDrawArrays(GL_TRIANGLES, 0, 3);
 
 		// check and call events and swap the buffers
 		glfwPollEvents();

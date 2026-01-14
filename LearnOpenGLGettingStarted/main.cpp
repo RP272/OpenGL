@@ -1,5 +1,6 @@
 #include <glad/glad.h>
 #include <GLFW/glfw3.h>
+#include "Shader.h"
 #include <iostream>
 
 void framebuffer_size_callback(GLFWwindow* window, int width, int height) {
@@ -38,20 +39,6 @@ int main() {
 	glViewport(0, 0, WIDTH, HEIGHT);
 	glfwSetFramebufferSizeCallback(window, framebuffer_size_callback);
 
-	//float vertices[] = {
-	//	 -1.0f,  -1.0f, 0.0f,
-	//	 -0.5f,   0.0f, 0.0f,
-	//	  0.0f,  -1.0f, 0.0f,
-
-	//	 -0.5f,   0.0f, 0.0f,
-	//	  0.5f,   0.0f, 0.0f,
-	//	  0.0f,   1.0f, 0.0f,
-
-	//	  0.0f,  -1.0f, 0.0f,
-	//	  1.0f,  -1.0f, 0.0f,
-	//	  0.5f,   0.0f, 0.0f,
-	//};
-
 	float vertices[] = {
 		 //positions           // colors
 		 -0.5f,  -0.5f, 0.0f,  1.0f, 0.0f, 0.0f,
@@ -63,73 +50,7 @@ int main() {
 	unsigned int VBO;
 	glGenBuffers(1, &VBO);
 
-
-	// Vertex Shader code
-	const char* vertexShaderSource = "#version 330 core\n"
-		"layout (location = 0) in vec3 aPos;\n"
-		"layout (location = 1) in vec3 aColor;\n"
-		"out vec4 outColor;\n"
-		"void main()\n"
-		"{\n"
-		"gl_Position = vec4(aPos.x, aPos.y, aPos.z, 1.0);\n"
-		"outColor = vec4(aColor.x, aColor.y, aColor.z, 1.0f);\n"
-		"}\0";
-
-	unsigned int vertexShader;
-	vertexShader = glCreateShader(GL_VERTEX_SHADER);
-	glShaderSource(vertexShader, 1, &vertexShaderSource, NULL);
-	glCompileShader(vertexShader);
-
-	// Check if vertex shader compiled successfully
-	int success;
-	char infoLog[512];
-	glGetShaderiv(vertexShader, GL_COMPILE_STATUS, &success);
-	if (!success) {
-		glGetShaderInfoLog(vertexShader, 512, NULL, infoLog);
-		std::cout << "ERROR::SHADER::VERTEX::COMPILATION_FAILED\n" <<
-			infoLog << std::endl;
-	}
-
-	// FRAGMENT SHADER PART
-	/*
-	* Here the fragment shader gets the vertexColor variable from vertex shader.
-	  In vertex shader vertexColor is specified as out vec4 variable.
-	  If a "in" variable with the same name and type is declared in fragment shader, it is linked with the one from vertex shader.
-	*/
-	const char* fragmentShaderSource = "#version 330 core\n"
-		"in vec4 outColor;\n"
-		"out vec4 FragColor;\n"
-		"void main()\n"
-		"{\n"
-		"	FragColor = outColor;\n"
-		"}\n";
-
-	unsigned int fragmentShader;
-	fragmentShader = glCreateShader(GL_FRAGMENT_SHADER);
-	glShaderSource(fragmentShader, 1, &fragmentShaderSource, NULL);
-	glCompileShader(fragmentShader);
-	// Check if fragment shader compiled successfully
-	glGetShaderiv(fragmentShader, GL_COMPILE_STATUS, &success);
-	if (!success) {
-		glGetShaderInfoLog(fragmentShader, 512, NULL, infoLog);
-		std::cout << "ERROR::SHADER::FRAGMENT::COMPILATION_FAILED\n" <<
-			infoLog << std::endl;
-	}
-
-	// LINK SHADERS TOGETHER INTO FINAL SHADER PROGRAM
-	unsigned int shaderProgram;
-	shaderProgram = glCreateProgram();
-	glAttachShader(shaderProgram, vertexShader);
-	glAttachShader(shaderProgram, fragmentShader);
-	glLinkProgram(shaderProgram);
-	glGetProgramiv(shaderProgram, GL_LINK_STATUS, &success);
-	if (!success) {
-		glGetProgramInfoLog(shaderProgram, 512, NULL, infoLog);
-		std::cout << "ERROR::SHADER::PROGRAM::LINKING_FAILED\n" <<
-			infoLog << std::endl;
-	}
-	glDeleteShader(vertexShader);
-	glDeleteShader(fragmentShader);
+	Shader shaderClass("shader.vs", "shader.fs");
 
 	// Use Vertex Array Object (VAO)
 	unsigned int VAO;
@@ -156,12 +77,7 @@ int main() {
 		glClearColor(0.2f, 0.3f, 0.3f, 1.0f);
 		glClear(GL_COLOR_BUFFER_BIT);
 
-		/*float timeValue = glfwGetTime();
-		float greenValue = (sin(timeValue) / 2.0f) + 0.5f;
-		int vertexColorLocation = glGetUniformLocation(shaderProgram, "ourColor");*/
-
-		glUseProgram(shaderProgram);
-		//glUniform4f(vertexColorLocation, 0.0f, greenValue, 0.0f, 1.0f);
+		shaderClass.use();
 		
 		glBindVertexArray(VAO);
 		glDrawArrays(GL_TRIANGLES, 0, 3);

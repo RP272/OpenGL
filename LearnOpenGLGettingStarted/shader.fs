@@ -11,5 +11,6 @@ uniform float mixValue;
 void main()
 {
 	// FragColor = outColor;
-	FragColor = mix(texture(texture1, TextureCoord), texture(texture2, TextureCoord), mixValue); 
+	vec2 awesomeFaceTextureCoord = vec2(1.0 - TextureCoord.x, TextureCoord.y);
+	FragColor = mix(texture(texture1, TextureCoord), texture(texture2, awesomeFaceTextureCoord), mixValue); 
 }

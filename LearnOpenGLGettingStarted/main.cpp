@@ -11,9 +11,21 @@ void framebuffer_size_callback(GLFWwindow* window, int width, int height) {
 	std::cout << "Window resized!!! New width: " << width << " New height: " << height << std::endl;
 }
 
-void processInput(GLFWwindow* window) {
+void processInput(GLFWwindow* window, float* mixValue) {
 	if (glfwGetKey(window, GLFW_KEY_ESCAPE) == GLFW_PRESS) {
 		glfwSetWindowShouldClose(window, true);
+	}
+	if (glfwGetKey(window, GLFW_KEY_UP) == GLFW_PRESS) {
+		*mixValue += 0.01f;
+		if (*mixValue >= 1.0f) {
+			*mixValue = 1.0f;
+		}
+	}
+	if (glfwGetKey(window, GLFW_KEY_DOWN) == GLFW_PRESS) {
+		*mixValue -= 0.01f;
+		if (*mixValue <= 0.0f) {
+			*mixValue = 0.0f;
+		}
 	}
 }
 
@@ -128,16 +140,19 @@ int main() {
 	shaderClass.setInt("texture2", 1);
 	shaderClass.setFloat("mixValue", 0.5f);
 
+	float mixValue = 0.5f;
+
 	// Render loop. Every iteration of this loop produces single frame. 
 	while (!glfwWindowShouldClose(window)) {
 		//input
-		processInput(window);
+		processInput(window, &mixValue);
 
 		// rendering commands here
 		glClearColor(0.2f, 0.3f, 0.3f, 1.0f);
 		glClear(GL_COLOR_BUFFER_BIT);
 
 		shaderClass.use();
+		shaderClass.setFloat("mixValue", mixValue);
 
 		glActiveTexture(GL_TEXTURE0);
 		glBindTexture(GL_TEXTURE_2D, texture);

@@ -78,6 +78,11 @@ int main() {
 		glClear(GL_COLOR_BUFFER_BIT);
 
 		shaderClass.use();
+		float timeValue = glfwGetTime();
+		float xOffset = sin(timeValue) / 2.0f;
+		float yOffset = cos(timeValue) / 2.0f;
+		shaderClass.setFloat("xOffset", xOffset);
+		shaderClass.setFloat("yOffset", yOffset);
 		
 		glBindVertexArray(VAO);
 		glDrawArrays(GL_TRIANGLES, 0, 3);

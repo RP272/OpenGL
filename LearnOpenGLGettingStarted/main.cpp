@@ -60,11 +60,9 @@ int main() {
 	// Vertex Shader code
 	const char* vertexShaderSource = "#version 330 core\n"
 		"layout (location = 0) in vec3 aPos;\n"
-		"out vec4 vertexColor;\n"
 		"void main()\n"
 		"{\n"
 		"gl_Position = vec4(aPos.x, aPos.y, aPos.z, 1.0);\n"
-		"vertexColor = vec4(0.5f, 0.0f, 0.0f, 1.0f);\n"
 		"}\0";
 
 	unsigned int vertexShader;
@@ -89,11 +87,11 @@ int main() {
 	  If a "in" variable with the same name and type is declared in fragment shader, it is linked with the one from vertex shader.
 	*/
 	const char* fragmentShaderSource = "#version 330 core\n"
-		"in vec4 vertexColor;\n"
 		"out vec4 FragColor;\n"
+		"uniform vec4 ourColor;\n"
 		"void main()\n"
 		"{\n"
-		"	FragColor = vertexColor;\n"
+		"	FragColor = ourColor;\n"
 		"}\n";
 
 	unsigned int fragmentShader;
@@ -145,7 +143,13 @@ int main() {
 		glClearColor(0.2f, 0.3f, 0.3f, 1.0f);
 		glClear(GL_COLOR_BUFFER_BIT);
 
+		float timeValue = glfwGetTime();
+		float greenValue = (sin(timeValue) / 2.0f) + 0.5f;
+		int vertexColorLocation = glGetUniformLocation(shaderProgram, "ourColor");
+
 		glUseProgram(shaderProgram);
+		glUniform4f(vertexColorLocation, 0.0f, greenValue, 0.0f, 1.0f);
+		
 		glBindVertexArray(VAO);
 		glDrawArrays(GL_TRIANGLES, 0, 9);
 

@@ -6,6 +6,10 @@
 #define	STB_IMAGE_IMPLEMENTATION
 #include "stb_image.h"
 
+#include <glm/glm.hpp>
+#include <glm/gtc/matrix_transform.hpp>
+#include <glm/gtc/type_ptr.hpp>
+
 void framebuffer_size_callback(GLFWwindow* window, int width, int height) {
 	glViewport(0, 0, width, height);
 	std::cout << "Window resized!!! New width: " << width << " New height: " << height << std::endl;
@@ -127,6 +131,8 @@ int main() {
 	shaderClass.setInt("texture1", 0);
 	shaderClass.setInt("texture2", 1);
 	shaderClass.setFloat("mixValue", 0.5f);
+	
+	glm::vec4 vec(1.0f, 0.0f, 0.0f, 1.0f);
 
 	// Render loop. Every iteration of this loop produces single frame. 
 	while (!glfwWindowShouldClose(window)) {
@@ -138,7 +144,11 @@ int main() {
 		glClear(GL_COLOR_BUFFER_BIT);
 
 		shaderClass.use();
-
+		glm::mat4 trans = glm::mat4(1.0f); // Identity matrix
+		trans = glm::translate(trans, glm::vec3(0.5, -0.5, 0.0));
+		trans = glm::rotate(trans, (float)glfwGetTime(), glm::vec3(0.0, 0.0, 1.0));
+		glUniformMatrix4fv(glGetUniformLocation(shaderClass.ID, "transform"), 1, GL_FALSE, glm::value_ptr(trans));
+		
 		glActiveTexture(GL_TEXTURE0);
 		glBindTexture(GL_TEXTURE_2D, texture);
 		glActiveTexture(GL_TEXTURE1);

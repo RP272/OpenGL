@@ -5,10 +5,12 @@ layout (location = 2) in vec2 aTexture;
 
 out vec4 outColor;
 out vec2 TextureCoord;
+uniform mat4 transform;
 
 void main()
 {
-	gl_Position = vec4(aPos.x, aPos.y, aPos.z, 1.0);
+	//gl_Position = vec4(aPos.x, aPos.y, aPos.z, 1.0);
+	gl_Position = transform * vec4(aPos, 1.0f);
 	outColor = vec4(aColor.x, aColor.y, aColor.z, 1.0f);
 	TextureCoord = aTexture;
 }

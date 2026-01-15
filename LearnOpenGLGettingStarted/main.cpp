@@ -154,7 +154,18 @@ int main() {
 		glActiveTexture(GL_TEXTURE1);
 		glBindTexture(GL_TEXTURE_2D, texture2);
 		glBindVertexArray(VAO);
+		
 		glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, 0);
+		
+		// Modify trans matrix
+		trans = glm::mat4(1.0f);
+		trans = glm::translate(trans, glm::vec3(-0.5, 0.5, 0.0));
+		float val = abs(sin((float)glfwGetTime()));
+		trans = glm::scale(trans, glm::vec3(val, val, val));
+
+		glUniformMatrix4fv(glGetUniformLocation(shaderClass.ID, "transform"), 1, GL_FALSE, glm::value_ptr(trans));
+		glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, 0);
+
 		glBindVertexArray(0);
 
 

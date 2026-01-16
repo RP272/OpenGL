@@ -205,6 +205,7 @@ int main() {
 		glUniform3fv(glGetUniformLocation(shaderClass.ID, "objectColor"), 1, glm::value_ptr(objectColor));
 		glUniform3fv(glGetUniformLocation(shaderClass.ID, "lightColor"), 1, glm::value_ptr(lightColor));
 		glUniform3fv(glGetUniformLocation(shaderClass.ID, "lightPos"), 1, glm::value_ptr(lightPosition));
+		glUniform3fv(glGetUniformLocation(shaderClass.ID, "cameraPos"), 1, glm::value_ptr(camera.Position));
 
 		glDrawArrays(GL_TRIANGLES, 0, 36);
 

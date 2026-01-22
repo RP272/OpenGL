@@ -154,9 +154,9 @@ int main() {
 	glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 8 * sizeof(float), (void*)0);
 	glEnableVertexAttribArray(0);
 
-	glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, 8 * sizeof(float), (void*)(3*sizeof(float)));
+	glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, 8 * sizeof(float), (void*)(3 * sizeof(float)));
 	glEnableVertexAttribArray(1);
-	
+
 	glBindVertexArray(lightVAO);
 	glBindBuffer(GL_ARRAY_BUFFER, VBO);
 	glBufferData(GL_ARRAY_BUFFER, sizeof(vertices), vertices, GL_STATIC_DRAW);
@@ -204,7 +204,10 @@ int main() {
 		glm::mat4 model = glm::mat4(1.0f);
 		//model = glm::translate(model, cubePosition);
 		glUniformMatrix4fv(glGetUniformLocation(shaderClass.ID, "model"), 1, GL_FALSE, glm::value_ptr(model));
-		glUniform3fv(glGetUniformLocation(shaderClass.ID, "objectColor"), 1, glm::value_ptr(objectColor));
+		glUniform3fv(glGetUniformLocation(shaderClass.ID, "material.ambient"), 1, glm::value_ptr(glm::vec3{ 1.0f, 0.5f, 0.31f }));
+		glUniform3fv(glGetUniformLocation(shaderClass.ID, "material.diffuse"), 1, glm::value_ptr(glm::vec3{ 1.0f, 0.5f, 0.31f }));
+		glUniform3fv(glGetUniformLocation(shaderClass.ID, "material.specular"), 1, glm::value_ptr(glm::vec3{ 0.5f, 0.5f, 0.5f }));
+		glUniform1f(glGetUniformLocation(shaderClass.ID, "material.shininess"), 32.0f);
 		glUniform3fv(glGetUniformLocation(shaderClass.ID, "lightColor"), 1, glm::value_ptr(lightColor));
 		glUniform3fv(glGetUniformLocation(shaderClass.ID, "lightPos"), 1, glm::value_ptr(lightPosition));
 		glUniform3fv(glGetUniformLocation(shaderClass.ID, "cameraPos"), 1, glm::value_ptr(camera.Position));

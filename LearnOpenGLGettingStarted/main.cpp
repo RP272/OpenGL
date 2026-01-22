@@ -208,8 +208,10 @@ int main() {
 		glUniform3fv(glGetUniformLocation(shaderClass.ID, "material.diffuse"), 1, glm::value_ptr(glm::vec3{ 1.0f, 0.5f, 0.31f }));
 		glUniform3fv(glGetUniformLocation(shaderClass.ID, "material.specular"), 1, glm::value_ptr(glm::vec3{ 0.5f, 0.5f, 0.5f }));
 		glUniform1f(glGetUniformLocation(shaderClass.ID, "material.shininess"), 32.0f);
-		glUniform3fv(glGetUniformLocation(shaderClass.ID, "lightColor"), 1, glm::value_ptr(lightColor));
-		glUniform3fv(glGetUniformLocation(shaderClass.ID, "lightPos"), 1, glm::value_ptr(lightPosition));
+		glUniform3fv(glGetUniformLocation(shaderClass.ID, "light.position"), 1, glm::value_ptr(lightPosition));
+		glUniform3fv(glGetUniformLocation(shaderClass.ID, "light.ambient"), 1, glm::value_ptr(glm::vec3{ 0.2f, 0.2f, 0.2f }));
+		glUniform3fv(glGetUniformLocation(shaderClass.ID, "light.diffuse"), 1, glm::value_ptr(glm::vec3{ 0.5f, 0.5f, 0.5f }));
+		glUniform3fv(glGetUniformLocation(shaderClass.ID, "light.specular"), 1, glm::value_ptr(glm::vec3{ 1.0f, 1.0f, 1.0f}));
 		glUniform3fv(glGetUniformLocation(shaderClass.ID, "cameraPos"), 1, glm::value_ptr(camera.Position));
 
 		glDrawArrays(GL_TRIANGLES, 0, 36);

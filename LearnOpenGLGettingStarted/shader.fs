@@ -7,11 +7,12 @@ in vec3 FragPos;
 uniform vec3 cameraPos;
 
 struct Material {
-	vec3 ambient;
-	vec3 diffuse;
+	sampler2D diffuse;
 	vec3 specular;
 	float shininess;
 };
+
+in vec2 TexCoords;
 
 uniform Material material;
 
@@ -28,13 +29,13 @@ uniform Light light;
 void main()
 {
 	// ambient
-	vec3 ambient = light.ambient * material.ambient;
+	vec3 ambient = light.ambient * vec3(texture(material.diffuse, TexCoords));
 
 	// diffuse
 	vec3 norm = normalize(Normal);
 	vec3 lightDirection = normalize(light.position - FragPos);
 	float diff = max( dot(norm, lightDirection), 0.0);
-	vec3 diffuse = diff * light.diffuse * material.diffuse;
+	vec3 diffuse = diff * light.diffuse * vec3(texture(material.diffuse, TexCoords));
 
 	// specular
 	vec3 viewDir = normalize(cameraPos - FragPos);
@@ -44,6 +45,5 @@ void main()
 	
 	// Phong lighting
 	vec3 result = ambient + diffuse + specular;
-
 	FragColor = vec4(result, 1.0f);
 }

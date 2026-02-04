@@ -39,6 +39,7 @@
   <ItemGroup>
     <None Include="shader.vs" />
     <None Include="shader.fs" />
+    <None Include="lightSourceShader.fs" />
   </ItemGroup>
   <ItemGroup>
     <Image Include="container.jpg">
@@ -48,6 +49,9 @@
       <Filter>Resource Files</Filter>
     </Image>
     <Image Include="awesomeface.png">
+      <Filter>Resource Files</Filter>
+    </Image>
+    <Image Include="container2.png">
       <Filter>Resource Files</Filter>
     </Image>
   </ItemGroup>

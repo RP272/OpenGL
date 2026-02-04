@@ -157,6 +157,9 @@ int main() {
 	glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, 8 * sizeof(float), (void*)(3 * sizeof(float)));
 	glEnableVertexAttribArray(1);
 
+	glVertexAttribPointer(2, 2, GL_FLOAT, GL_FALSE, 8 * sizeof(float), (void*)(6 * sizeof(float)));
+	glEnableVertexAttribArray(2);
+
 	glBindVertexArray(lightVAO);
 	glBindBuffer(GL_ARRAY_BUFFER, VBO);
 	glBufferData(GL_ARRAY_BUFFER, sizeof(vertices), vertices, GL_STATIC_DRAW);
@@ -177,6 +180,38 @@ int main() {
 
 	glm::vec3 objectColor = { 1.0f, 0.5f, 0.31f };
 	glm::vec3 lightColor;
+
+	// Load texture from file
+	int width, height, nrChannels;
+	unsigned char* data = stbi_load("container2.png", &width, &height, &nrChannels, 0);
+
+	// Create texture object
+	unsigned int textureID;
+	glGenTextures(1, &textureID);
+	glBindTexture(GL_TEXTURE_2D, textureID);
+
+	if (data) {
+		// Generate texture
+		GLenum format;
+		if (nrChannels == 1)
+			format = GL_RED;
+		else if (nrChannels == 3)
+			format = GL_RGB;
+		else if (nrChannels == 4)
+			format = GL_RGBA;
+
+		glTexImage2D(GL_TEXTURE_2D, 0, format, width, height, 0, format, GL_UNSIGNED_BYTE, data);
+		glGenerateMipmap(GL_TEXTURE_2D);
+	}
+	else {
+		std::cout << "Failed to load texture" << std::endl;
+	}
+
+	// Free image memory
+	stbi_image_free(data);
+
+	shaderClass.use();
+	glUniform1i(glGetUniformLocation(shaderClass.ID, "material.diffuse"), 0);
 
 	// Render loop. Every iteration of this loop produces single frame. 
 	while (!glfwWindowShouldClose(window)) {
@@ -203,26 +238,21 @@ int main() {
 		glBindVertexArray(VAO);
 		glm::mat4 model = glm::mat4(1.0f);
 
-		lightColor.x = sin(glfwGetTime() * 2.0f);
-		lightColor.y = sin(glfwGetTime() * 0.7f);
-		lightColor.z = sin(glfwGetTime() * 1.3f);
-
-		glm::vec3 diffuseLight = lightColor * glm::vec3(0.5f);
-		glm::vec3 ambientLight = diffuseLight * glm::vec3(0.2f);
-
 		glUniformMatrix4fv(glGetUniformLocation(shaderClass.ID, "model"), 1, GL_FALSE, glm::value_ptr(model));
 		glUniform3fv(glGetUniformLocation(shaderClass.ID, "material.ambient"), 1, glm::value_ptr(glm::vec3{ 1.0f, 0.5f, 0.31f }));
-		glUniform3fv(glGetUniformLocation(shaderClass.ID, "material.diffuse"), 1, glm::value_ptr(glm::vec3{ 1.0f, 0.5f, 0.31f }));
+		//glUniform3fv(glGetUniformLocation(shaderClass.ID, "material.diffuse"), 1, glm::value_ptr(glm::vec3{ 1.0f, 0.5f, 0.31f }));
 		glUniform3fv(glGetUniformLocation(shaderClass.ID, "material.specular"), 1, glm::value_ptr(glm::vec3{ 0.5f, 0.5f, 0.5f }));
 		glUniform1f(glGetUniformLocation(shaderClass.ID, "material.shininess"), 32.0f);
 		glUniform3fv(glGetUniformLocation(shaderClass.ID, "light.position"), 1, glm::value_ptr(lightPosition));
-		glUniform3fv(glGetUniformLocation(shaderClass.ID, "light.ambient"), 1, glm::value_ptr(ambientLight));
-		glUniform3fv(glGetUniformLocation(shaderClass.ID, "light.diffuse"), 1, glm::value_ptr(diffuseLight));
+		glUniform3fv(glGetUniformLocation(shaderClass.ID, "light.ambient"), 1, glm::value_ptr(glm::vec3{ 0.2f, 0.2f, 0.2f }));
+		glUniform3fv(glGetUniformLocation(shaderClass.ID, "light.diffuse"), 1, glm::value_ptr(glm::vec3{ 0.5f, 0.5f, 0.5f }));
 		glUniform3fv(glGetUniformLocation(shaderClass.ID, "light.specular"), 1, glm::value_ptr(glm::vec3{ 1.0f, 1.0f, 1.0f }));
 		glUniform3fv(glGetUniformLocation(shaderClass.ID, "cameraPos"), 1, glm::value_ptr(camera.Position));
 
+		glActiveTexture(GL_TEXTURE0);
+		glBindTexture(GL_TEXTURE_2D, textureID);
+		
 		glDrawArrays(GL_TRIANGLES, 0, 36);
-
 
 		lightSourceShader.use();
 		glBindVertexArray(lightVAO);

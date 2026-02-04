@@ -8,7 +8,7 @@ uniform vec3 cameraPos;
 
 struct Material {
 	sampler2D diffuse;
-	vec3 specular;
+	sampler2D specular;
 	float shininess;
 };
 
@@ -41,7 +41,7 @@ void main()
 	vec3 viewDir = normalize(cameraPos - FragPos);
 	vec3 reflectDir = reflect(-lightDirection, norm);
 	float spec = pow(max(dot(viewDir, reflectDir), 0.0), material.shininess);
-	vec3 specular = spec * light.specular * material.specular;
+	vec3 specular = spec * light.specular * vec3(texture(material.specular, TexCoords));
 	
 	// Phong lighting
 	vec3 result = ambient + diffuse + specular;

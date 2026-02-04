@@ -186,8 +186,9 @@ int main() {
 	unsigned char* data = stbi_load("container2.png", &width, &height, &nrChannels, 0);
 
 	// Create texture object
-	unsigned int textureID;
+	unsigned int textureID, specularTextureID;
 	glGenTextures(1, &textureID);
+	glGenTextures(1, &specularTextureID);
 	glBindTexture(GL_TEXTURE_2D, textureID);
 
 	if (data) {
@@ -210,8 +211,32 @@ int main() {
 	// Free image memory
 	stbi_image_free(data);
 
+	data = stbi_load("container2_specular.png", &width, &height, &nrChannels, 0);
+	glBindTexture(GL_TEXTURE_2D, specularTextureID);
+	if (data) {
+		// Generate texture
+		GLenum format;
+		if (nrChannels == 1)
+			format = GL_RED;
+		else if (nrChannels == 3)
+			format = GL_RGB;
+		else if (nrChannels == 4)
+			format = GL_RGBA;
+
+		glTexImage2D(GL_TEXTURE_2D, 0, format, width, height, 0, format, 0x1401, data);
+		glGenerateMipmap(GL_TEXTURE_2D);
+	}
+	else {
+		std::cout << "Failed to load texture" << std::endl;
+	}
+
+	// Free image memory
+	stbi_image_free(data);
+
 	shaderClass.use();
+
 	glUniform1i(glGetUniformLocation(shaderClass.ID, "material.diffuse"), 0);
+	glUniform1i(glGetUniformLocation(shaderClass.ID, "material.specular"), 1);
 
 	// Render loop. Every iteration of this loop produces single frame. 
 	while (!glfwWindowShouldClose(window)) {
@@ -241,8 +266,8 @@ int main() {
 		glUniformMatrix4fv(glGetUniformLocation(shaderClass.ID, "model"), 1, GL_FALSE, glm::value_ptr(model));
 		glUniform3fv(glGetUniformLocation(shaderClass.ID, "material.ambient"), 1, glm::value_ptr(glm::vec3{ 1.0f, 0.5f, 0.31f }));
 		//glUniform3fv(glGetUniformLocation(shaderClass.ID, "material.diffuse"), 1, glm::value_ptr(glm::vec3{ 1.0f, 0.5f, 0.31f }));
-		glUniform3fv(glGetUniformLocation(shaderClass.ID, "material.specular"), 1, glm::value_ptr(glm::vec3{ 0.5f, 0.5f, 0.5f }));
-		glUniform1f(glGetUniformLocation(shaderClass.ID, "material.shininess"), 32.0f);
+		//glUniform3fv(glGetUniformLocation(shaderClass.ID, "material.specular"), 1, glm::value_ptr(glm::vec3{ 0.5f, 0.5f, 0.5f }));
+		glUniform1f(glGetUniformLocation(shaderClass.ID, "material.shininess"), 64.0f);
 		glUniform3fv(glGetUniformLocation(shaderClass.ID, "light.position"), 1, glm::value_ptr(lightPosition));
 		glUniform3fv(glGetUniformLocation(shaderClass.ID, "light.ambient"), 1, glm::value_ptr(glm::vec3{ 0.2f, 0.2f, 0.2f }));
 		glUniform3fv(glGetUniformLocation(shaderClass.ID, "light.diffuse"), 1, glm::value_ptr(glm::vec3{ 0.5f, 0.5f, 0.5f }));
@@ -251,6 +276,8 @@ int main() {
 
 		glActiveTexture(GL_TEXTURE0);
 		glBindTexture(GL_TEXTURE_2D, textureID);
+		glActiveTexture(GL_TEXTURE1);
+		glBindTexture(GL_TEXTURE_2D, specularTextureID);
 		
 		glDrawArrays(GL_TRIANGLES, 0, 36);
 

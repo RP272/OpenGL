@@ -41,7 +41,7 @@ void main()
 	vec3 viewDir = normalize(cameraPos - FragPos);
 	vec3 reflectDir = reflect(-lightDirection, norm);
 	float spec = pow(max(dot(viewDir, reflectDir), 0.0), material.shininess);
-	vec3 specular = spec * light.specular * vec3(texture(material.specular, TexCoords));
+	vec3 specular = spec * light.specular * (vec3(1.0) - vec3(texture(material.specular, TexCoords)));
 	
 	// Phong lighting
 	vec3 result = ambient + diffuse + specular;

@@ -211,7 +211,7 @@ int main() {
 	// Free image memory
 	stbi_image_free(data);
 
-	data = stbi_load("container2_specular.png", &width, &height, &nrChannels, 0);
+	data = stbi_load("lighting_maps_specular_color.png", &width, &height, &nrChannels, 0);
 	glBindTexture(GL_TEXTURE_2D, specularTextureID);
 	if (data) {
 		// Generate texture

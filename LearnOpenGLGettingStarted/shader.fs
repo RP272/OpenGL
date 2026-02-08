@@ -7,6 +7,7 @@ in vec3 FragPos;
 uniform vec3 cameraPos;
 
 struct Material {
+	sampler2D emission;
 	sampler2D diffuse;
 	sampler2D specular;
 	float shininess;
@@ -25,6 +26,7 @@ struct Light {
 };
 
 uniform Light light;
+uniform float time;
 
 void main()
 {
@@ -43,7 +45,12 @@ void main()
 	float spec = pow(max(dot(viewDir, reflectDir), 0.0), material.shininess);
 	vec3 specular = spec * light.specular * vec3(texture(material.specular, TexCoords));
 	
+	vec3 emission = vec3(0.0);
+	if(texture(material.specular, TexCoords).rgb == vec3(0.0)){
+		emission = vec3(texture(material.emission, TexCoords + vec2(0.0, time/4)));	
+	}
+
 	// Phong lighting
-	vec3 result = ambient + diffuse + specular;
+	vec3 result = ambient + diffuse + specular + emission;
 	FragColor = vec4(result, 1.0f);
 }
